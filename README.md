@@ -1,6 +1,14 @@
-# Project Mayhem Command Center
+# Mayhem Command Center
 
-Project Mayhem is an event‑driven congestion pipeline for the Bengaluru Traffic Police. It ingests historical and hypothetical traffic events, processes them through a multi‑stage machine‑learning pipeline (closure triage, duration prediction, spatial conflict detection, and network routing), and surfaces actionable advisories via a React/Vite dashboard.
+**A traffic-event forecasting prototype built around the Bengaluru congestion challenge.**
+
+Mayhem is an event-driven congestion pipeline. It ingests historical and hypothetical traffic events, processes them through a multi‑stage machine‑learning pipeline (closure triage, duration prediction, spatial conflict detection, and network routing), and surfaces actionable advisories via a React/Vite dashboard.
+
+## Try it locally
+
+The project is intended for experimentation with traffic forecasting: inspect historical events, request a prediction, then record outcomes to explore the retraining workflow. It is not a live traffic control service.
+
+[Quick start](#quick-start-local-development) · [Architecture](#architecture) · [Contributing](CONTRIBUTING.md)
 
 ## Table of Contents
 - [Overview](#overview)
@@ -12,7 +20,7 @@ Project Mayhem is an event‑driven congestion pipeline for the Bengaluru Traffi
 - [Self‑retraining](#self-retraining)
 - [Deployment modes (CSV vs Supabase)](#deployment-modes-csv-vs-supabase)
 - [Troubleshooting](#troubleshooting)
-- [License](#license)
+- [Contributing and license](#contributing-and-license)
 - [How to start the demo](#how-to-start-the-demo)
 
 ## Overview
@@ -47,8 +55,8 @@ graph LR
 ### Setup
 ```bash
 # Clone the repo (if you haven't already)
-git clone <repo‑url>
-cd gridlock_web
+git clone https://github.com/Advait2912/Mayhem-Command-Center.git
+cd Mayhem-Command-Center
 
 # Python environment
 python -m venv venv
@@ -76,6 +84,8 @@ The first start‑up will automatically download the required model artefacts in
 | `RETRAIN_BATCH_SIZE` | Number of new outcomes required to trigger a retraining run. | `100` |
 
 ## How to start the demo
+
+Use the setup scripts only for a fresh clone: they recreate the Python environment and frontend dependencies (the Unix script also removes the existing frontend package lock). For an existing checkout, use the manual setup above instead.
 
 1. **Install dependencies**
    *Linux / macOS*:
@@ -111,7 +121,7 @@ At startup FastAPI’s `lifespan` hook calls `load_artifacts()` which:
 3. Instantiates CatBoost classifiers, XGBoost quantile regressors and a Weibull AFT model.
 4. Stores everything in a global `InferenceContext` singleton.
 
-All prediction requests (`POST /api/predict`) use this in‑memory context, so there is **no I/O latency** after the initial warm‑up.
+All prediction requests (`POST /api/predict`) use this in‑memory context, so the models and graph are reused in memory after startup.
 
 ## Self‑retraining
 * `POST /api/outcomes` stores officer‑logged outcomes.
@@ -139,14 +149,7 @@ All prediction requests (`POST /api/predict`) use this in‑memory context, so t
 - **High memory usage on start‑up** – The artefacts (~18 MiB) plus the full enriched dataframe (~hundreds of MB) are kept in RAM. Consider running on a machine with at least 2 GiB of free memory.
 
 
-## License
-This project is licensed under the **MIT License** – see the `LICENSE` file for details.
+## Contributing and license
 
-
-Project Mayhem is an event-driven congestion pipeline for the Bengaluru Traffic Police. It ingests historical and hypothetical traffic events, processes them through a multi-stage machine learning pipeline (closure triage, duration prediction, spatial conflict detection, and network routing), and surfaces actionable advisories via a React/Vite dashboard.
-
-This repository is divided into two primary standalone systems:
-
-1. **`backend/`** — A FastAPI REST API containing the ML models, spatial logic, and Pydantic schemas.
-2. **`frontend/`** — A React 18 Single Page Application (SPA) built with Vite and TypeScript, employing a custom dark mode UI.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The repository currently has no license file; confirm reuse rights with the owner before redistributing the code.
 
